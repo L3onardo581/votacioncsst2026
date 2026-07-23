@@ -1,0 +1,478 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cédula virtual · Elección CSST 2026 · PAE</title>
+<style>
+  :root{
+    --tinta:#171b26;
+    --tinta-suave:#4a5266;
+    --papel:#f2efe8;
+    --papel-alto:#fbfaf7;
+    --linea:#d6d0c4;
+    --granate:#9d1c22;
+    --granate-claro:#f6e7e6;
+    --verde:#1f6b4f;
+    --radio:4px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:28px 16px 64px;
+    background:var(--papel);
+    color:var(--tinta);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:15px;line-height:1.55;
+  }
+  .hoja{max-width:720px;margin:0 auto;background:var(--papel-alto);
+    border:1px solid var(--linea);border-radius:var(--radio);
+    box-shadow:0 1px 0 var(--linea),0 18px 40px -34px rgba(23,27,38,.6);}
+  header{padding:26px 30px 22px;border-bottom:2px solid var(--tinta)}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--granate);font-weight:700;margin:0 0 8px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;
+    font-size:27px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--tinta-suave);font-size:13.5px}
+  .cronograma{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;
+    font-size:12.5px;color:var(--tinta-suave)}
+  .cronograma b{color:var(--tinta);font-weight:600}
+  main{padding:26px 30px 30px}
+  fieldset{border:0;padding:0;margin:0 0 26px}
+  legend{font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:700;color:var(--tinta-suave);padding:0 0 12px}
+  label.campo{display:block;margin-bottom:14px}
+  .campo span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;font:inherit;font-size:14px;
+    color:var(--tinta);background:#fff;border:1px solid var(--linea);
+    border-radius:var(--radio)}
+  input:focus,select:focus{outline:2px solid var(--granate);outline-offset:1px;border-color:var(--granate)}
+  .pista{font-size:12px;color:var(--tinta-suave);margin-top:4px}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  /* Cédula */
+  .cedula{border:1.5px solid var(--tinta);border-radius:var(--radio);overflow:hidden}
+  .cedula-cab{display:grid;grid-template-columns:1fr 62px;
+    background:var(--tinta);color:#fff;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;padding:8px 14px}
+  .cedula-cab span:last-child{text-align:center}
+  .opcion{display:grid;grid-template-columns:1fr 62px;align-items:center;
+    border-top:1px solid var(--linea);cursor:pointer;transition:background .15s}
+  .opcion:first-of-type{border-top:0}
+  .opcion:hover{background:var(--granate-claro)}
+  .opcion .datos{padding:12px 14px}
+  .opcion .nom{font-weight:600;font-size:14.5px}
+  .opcion .meta{font-size:12px;color:var(--tinta-suave);margin-top:2px}
+  .casilla{border-left:1px solid var(--linea);align-self:stretch;
+    display:flex;align-items:center;justify-content:center}
+  .casilla input{position:absolute;opacity:0;pointer-events:none}
+  .marca{width:26px;height:26px;border:1.5px solid var(--tinta);
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:24px;
+    line-height:1;color:var(--granate);opacity:0;transform:scale(.6);
+    transition:opacity .15s,transform .15s}
+  .opcion input:checked ~ .marca{opacity:1;transform:scale(1)}
+  .opcion:has(input:checked){background:var(--granate-claro)}
+  .opcion:has(input:focus-visible){outline:2px solid var(--granate);outline-offset:-2px}
+  .blanco .nom{font-style:italic;color:var(--tinta-suave)}
+  /* Acciones */
+  .acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+  button{font:inherit;font-weight:600;cursor:pointer;border-radius:var(--radio)}
+  .btn{background:var(--granate);color:#fff;border:1px solid var(--granate);
+    padding:12px 26px;font-size:15px}
+  .btn:hover{background:#821418}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-lin{background:none;border:0;color:var(--tinta-suave);
+    text-decoration:underline;padding:0;font-size:12.5px;font-weight:500}
+  .aviso{margin:0 0 18px;padding:11px 14px;border-radius:var(--radio);
+    font-size:13.5px;border:1px solid}
+  .aviso.error{background:var(--granate-claro);border-color:#e0b4b2;color:#7d1418}
+  .aviso.info{background:#eef2f7;border-color:#ccd6e2;color:#2b3a4d}
+  .oculto{display:none!important}
+  /* Constancia */
+  .constancia{padding:44px 30px 40px;text-align:center}
+  .sello{width:74px;height:74px;margin:0 auto 18px;border:2px solid var(--verde);
+    border-radius:50%;display:grid;place-items:center;color:var(--verde);
+    font-size:34px;font-family:Georgia,serif}
+  .constancia h2{font-family:Georgia,serif;font-size:22px;margin:0 0 8px}
+  .constancia p{color:var(--tinta-suave);margin:0 auto;max-width:44ch}
+  .ticket{margin:22px auto 0;max-width:400px;border:1px dashed var(--linea);
+    border-radius:var(--radio);padding:14px 16px;text-align:left;font-size:13px}
+  .ticket div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .ticket span:first-child{color:var(--tinta-suave)}
+  .ticket span:last-child{font-weight:600;text-align:right}
+  /* Resultados */
+  .barra{margin-bottom:12px}
+  .barra .cab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .pista-b{height:9px;background:var(--linea);border-radius:9px;overflow:hidden}
+  .pista-b i{display:block;height:100%;background:var(--granate);border-radius:9px;
+    transition:width .5s ease}
+  footer{padding:16px 30px 22px;border-top:1px solid var(--linea);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--tinta-suave)}
+  /* Acceso de mesa */
+  .velo{position:fixed;inset:0;background:rgba(23,27,38,.45);display:grid;
+    place-items:center;padding:20px;z-index:50}
+  .modal{background:var(--papel-alto);border:1px solid var(--linea);
+    border-radius:var(--radio);max-width:360px;width:100%;padding:24px;
+    box-shadow:0 24px 60px -30px rgba(23,27,38,.8)}
+  .modal h3{font-family:Georgia,serif;font-size:18px;margin:0 0 4px}
+  .modal p{margin:0 0 16px;font-size:13px;color:var(--tinta-suave)}
+  .modal .acciones{margin-top:16px}
+  @media(max-width:560px){.fila{grid-template-columns:1fr}main,header{padding-left:20px;padding-right:20px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="hoja">
+  <header>
+    <p class="eyebrow">Programa de Alimentación Escolar · MIDIS</p>
+    <h1>Elección de representantes de los trabajadores ante el Comité de Seguridad y Salud en el Trabajo</h1>
+    <p class="sub">Cédula virtual de sufragio · Personal bajo régimen CAS</p>
+    <div class="cronograma">
+      <div><b>Fecha:</b> viernes 24 de julio de 2026</div>
+      <div><b>Horario:</b> 08:30 a 17:30 h</div>
+      <div><b>Modalidad:</b> virtual</div>
+    </div>
+  </header>
+
+  <main id="pantallaVoto">
+    <div id="avisos"></div>
+
+    <fieldset>
+      <legend>1. Identificación del elector</legend>
+      <label class="campo"><span>Nombres y apellidos</span>
+        <input id="nombre" autocomplete="name" placeholder="Tal como figura en tu contrato CAS"></label>
+      <div class="fila">
+        <label class="campo"><span>DNI</span>
+          <input id="dni" inputmode="numeric" maxlength="8" placeholder="8 dígitos">
+          <em class="pista">Identifica tu voto de forma única.</em></label>
+        <label class="campo"><span>Unidad a la que pertenece</span>
+          <select id="unidad"></select></label>
+      </div>
+      <label class="campo"><span>Correo institucional</span>
+        <input id="correo" type="email" placeholder="usuario@pae.gob.pe">
+        <em class="pista">Solo se acepta dominio @pae.gob.pe.</em></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Marca una sola opción</legend>
+      <div class="cedula" id="cedula">
+        <div class="cedula-cab"><span>Candidato</span><span>Voto</span></div>
+      </div>
+    </fieldset>
+
+    <div class="acciones">
+      <button class="btn" id="btnVotar">Emitir mi voto</button>
+      <button class="btn-lin" id="btnResultados">Ver resultados consolidados</button>
+    </div>
+  </main>
+
+  <section class="constancia oculto" id="pantallaGracias">
+    <div class="sello">✓</div>
+    <h2>Tu voto fue registrado</h2>
+    <p>El sufragio es único por trabajador. Este equipo ya no podrá votar nuevamente en este proceso.</p>
+    <div class="ticket" id="ticket"></div>
+    <div class="acciones" style="justify-content:center;margin-top:22px">
+      <button class="btn-lin" id="btnResultados2">Ver resultados consolidados</button>
+    </div>
+  </section>
+
+  <section class="oculto" id="pantallaResultados" style="padding:26px 30px 30px">
+    <p class="eyebrow">Reporte consolidado</p>
+    <h2 style="font-family:Georgia,serif;margin:0 0 4px;font-size:21px">Resultados de la votación</h2>
+    <p class="sub" id="totalVotos" style="margin-bottom:20px"></p>
+    <div id="listaResultados"></div>
+    <div class="acciones" style="margin-top:22px">
+      <button class="btn" id="btnExcel">Descargar reporte en Excel</button>
+      <button class="btn-lin" id="btnCSV">Descargar CSV</button>
+      <button class="btn-lin" id="btnVolver">Volver a la cédula</button>
+    </div>
+  </section>
+
+  <div class="velo oculto" id="veloClave">
+    <div class="modal">
+      <h3>Acceso de la mesa electoral</h3>
+      <p>Solo el personal responsable del proceso puede abrir el consolidado.</p>
+      <label class="campo"><span>Clave</span>
+        <input id="claveInput" type="password" autocomplete="off" placeholder="••••••••"></label>
+      <p class="aviso error oculto" id="claveError">Clave incorrecta. Inténtalo de nuevo.</p>
+      <div class="acciones">
+        <button class="btn" id="btnClaveOk">Abrir resultados</button>
+        <button class="btn-lin" id="btnClaveCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Unidad de Recursos Humanos · Unidad de Tecnologías de la Información</span>
+    <span>Av. Enrique Canaval y Moreyra 150, San Isidro</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ======================================================================
+   Pega aquí la URL /exec que te entrega backend-votacion-csst.gs.
+   Con la URL puesta, todos los votos van a la hoja del administrador.
+   Si la dejas vacía, el formulario funciona en modo demostración local.
+   ====================================================================== */
+const API = "https://script.google.com/macros/s/AKfycbwFaJisqzD7ua7vIdx7gJ9oRDPWDppcgCFAVF4OlqF-Kqm4tHJv7Y63raYKXd2uG5J6/exec";
+
+const CANDIDATOS = [
+  {id:"1", nombre:"GILMER DIAZ BUSTAMANTE", cargo:"Analista de Gestión Local", area:"UT Cajamarca 1"},
+  {id:"2", nombre:"JOSE LUIS INOSENCIO VARGAS", cargo:"Chofer", area:"UT Huánuco"},
+  {id:"3", nombre:"ROBERTO PAJUELO ZARZOSA", cargo:"Especialista en Inspección Alimentaria", area:"UT Ancash 1"},
+  {id:"4", nombre:"RUSVER ELIOR CRISPIN GUILLEN", cargo:"Analista de Gestión Local", area:"UT Huánuco"},
+  {id:"5", nombre:"YACKELIN SUGEN MONTENEGRO SATÁN", cargo:"Analista de Gestión Local", area:"UT Piura"}
+];
+const UNIDADES = ["Sede Central","UT Amazonas","UT Áncash 1","UT Áncash 2","UT Apurímac","UT Arequipa","UT Ayacucho","UT Cajamarca 1","UT Cajamarca 2","UT Callao","UT Cusco","UT Huancavelica","UT Huánuco","UT Ica","UT Junín","UT La Libertad","UT Lambayeque","UT Lima Metropolitana","UT Lima Provincias","UT Loreto","UT Madre de Dios","UT Moquegua","UT Pasco","UT Piura","UT Puno","UT San Martín","UT Tacna","UT Tumbes","UT Ucayali"];
+const CLAVE_MESA = "CSST2026";
+
+const $ = s => document.querySelector(s);
+const avisos = $("#avisos");
+function aviso(txt, tipo="error"){
+  avisos.innerHTML = `<p class="aviso ${tipo}">${txt}</p>`;
+  avisos.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// Selector de unidad
+$("#unidad").innerHTML = '<option value="">Selecciona tu unidad</option>' +
+  UNIDADES.map(u=>`<option>${u}</option>`).join("");
+
+// Cédula
+$("#cedula").insertAdjacentHTML("beforeend",
+  CANDIDATOS.map(c=>`
+    <label class="opcion">
+      <div class="datos"><div class="nom">${c.nombre}</div>
+        <div class="meta">${c.cargo} · ${c.area}</div></div>
+      <div class="casilla"><input type="radio" name="voto" value="${c.id}">
+        <div class="marca">✕</div></div>
+    </label>`).join("") +
+  `<label class="opcion blanco">
+      <div class="datos"><div class="nom">Voto en blanco</div>
+        <div class="meta">No elijo a ningún candidato</div></div>
+      <div class="casilla"><input type="radio" name="voto" value="blanco">
+        <div class="marca">✕</div></div>
+    </label>`);
+
+const clave = t => "voto:" + String(t).replace(/[^a-zA-Z0-9]/g,"");
+
+/* Capa de almacenamiento: usa el almacén compartido si existe,
+   si no, el almacenamiento del navegador, y como último recurso la memoria. */
+const Datos = (() => {
+  const nube = typeof window.storage === "object" && window.storage &&
+               typeof window.storage.get === "function";
+  const memoria = new Map();
+  let hayLocal = false;
+  try{ localStorage.setItem("__prueba","1"); localStorage.removeItem("__prueba"); hayLocal = true; }catch(e){}
+
+  return {
+    modo: nube ? "compartido" : (hayLocal ? "navegador" : "memoria"),
+    async leer(k, compartido){
+      if(nube){ try{ const r = await window.storage.get(k, !!compartido); return r ? r.value : null; }catch(e){ return null; } }
+      if(hayLocal) return localStorage.getItem(k);
+      return memoria.has(k) ? memoria.get(k) : null;
+    },
+    async guardar(k, v, compartido){
+      if(nube){ try{ await window.storage.set(k, v, !!compartido); return true; }catch(e){} }
+      if(hayLocal){ localStorage.setItem(k, v); return true; }
+      memoria.set(k, v); return true;
+    },
+    async llaves(prefijo, compartido){
+      if(nube){ try{ const r = await window.storage.list(prefijo, !!compartido); return r?.keys || []; }catch(e){ return []; } }
+      const salida = [];
+      if(hayLocal){
+        for(let i=0;i<localStorage.length;i++){
+          const k = localStorage.key(i);
+          if(k && k.indexOf(prefijo) === 0) salida.push(k);
+        }
+        return salida;
+      }
+      memoria.forEach((_,k)=>{ if(k.indexOf(prefijo) === 0) salida.push(k); });
+      return salida;
+    }
+  };
+})();
+
+async function yaVoteEnEsteEquipo(){
+  const v = await Datos.leer("mi-voto-csst-2026");
+  try{ return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+
+async function iniciar(){
+  const previo = await yaVoteEnEsteEquipo();
+  if(previo) mostrarConstancia(previo);
+}
+iniciar();
+
+$("#btnVotar").addEventListener("click", async () => {
+  const nombre = $("#nombre").value.trim();
+  const dni = $("#dni").value.trim();
+  const unidad = $("#unidad").value;
+  const correo = $("#correo").value.trim().toLowerCase();
+  const opcion = document.querySelector('input[name="voto"]:checked');
+
+  if(nombre.length < 5) return aviso("Escribe tus nombres y apellidos completos.");
+  if(!/^\d{8}$/.test(dni)) return aviso("El DNI debe tener exactamente 8 dígitos.");
+  if(!unidad) return aviso("Selecciona la unidad a la que perteneces.");
+  if(!/^[^@\s]+@pae\.gob\.pe$/.test(correo)) return aviso("Usa tu correo institucional terminado en @pae.gob.pe.");
+  if(!opcion) return aviso("Marca una opción en la cédula antes de continuar.");
+
+  const btn = $("#btnVotar"); btn.disabled = true; btn.textContent = "Registrando…";
+  const registro = {dni, nombre, unidad, correo, opcion: opcion.value,
+    candidato: opcion.value === "blanco" ? "Voto en blanco" :
+      CANDIDATOS.find(c=>c.id===opcion.value).nombre,
+    fecha: new Date().toISOString()};
+  const rehabilitar = () => { btn.disabled = false; btn.textContent = "Emitir mi voto"; };
+
+  const MENSAJES = {
+    duplicado: "Este DNI ya registró su voto. Cada trabajador CAS vota una sola vez.",
+    cerrada: "La votación está cerrada. Comunícate con la Unidad de Recursos Humanos.",
+    fuera_de_horario: "La votación solo está habilitada el 24 de julio, de 08:30 a 17:30 h.",
+    dni_invalido: "El DNI no es válido.",
+    correo_invalido: "El correo debe terminar en @pae.gob.pe.",
+    voto_invalido: "La opción marcada no corresponde a la cédula."
+  };
+
+  try{
+    if(API){
+      const resp = await fetch(API, {
+        method: "POST", redirect: "follow",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify(registro)
+      });
+      const r = await resp.json();
+      if(!r.ok){ aviso(MENSAJES[r.error] || "No se pudo registrar el voto: " + r.error); return rehabilitar(); }
+      registro.folio = r.folio;
+      await Datos.guardar("mi-voto-csst-2026", JSON.stringify(registro));
+      return mostrarConstancia(registro);
+    }
+
+    if(await Datos.leer(clave(dni), true)){
+      aviso(MENSAJES.duplicado); return rehabilitar();
+    }
+    await Datos.guardar(clave(dni), JSON.stringify(registro), true);
+    await Datos.guardar("mi-voto-csst-2026", JSON.stringify(registro));
+    mostrarConstancia(registro);
+  }catch(e){
+    aviso("No se pudo enviar el voto al servidor. Revisa tu conexión e inténtalo otra vez.");
+    rehabilitar();
+  }
+});
+
+function mostrarConstancia(r){
+  $("#pantallaVoto").classList.add("oculto");
+  $("#pantallaGracias").classList.remove("oculto");
+  const f = new Date(r.fecha);
+  $("#ticket").innerHTML = `
+    <div><span>Elector</span><span>${r.nombre}</span></div>
+    <div><span>DNI</span><span>${r.dni.slice(0,2)}••••${r.dni.slice(-2)}</span></div>
+    <div><span>Unidad</span><span>${r.unidad}</span></div>
+    <div><span>Correo</span><span>${r.correo}</span></div>
+    <div><span>Fecha y hora</span><span>${f.toLocaleString("es-PE")}</span></div>
+    <div><span>Constancia</span><span>CSST-${r.dni.slice(-4)}-${f.getTime().toString(36).toUpperCase().slice(-5)}</span></div>`;
+}
+
+let claveActiva = "";
+
+async function leerVotos(){
+  if(API){
+    const resp = await fetch(API + "?clave=" + encodeURIComponent(claveActiva), {redirect:"follow"});
+    const r = await resp.json();
+    if(!r.ok) throw new Error(r.error);
+    return r.votos;
+  }
+  const votos = [];
+  const llaves = await Datos.llaves("voto:", true);
+  for(const k of llaves){
+    const v = await Datos.leer(k, true);
+    if(v){ try{ votos.push(JSON.parse(v)); }catch(e){} }
+  }
+  return votos.sort((a,b)=> a.fecha < b.fecha ? -1 : 1);
+}
+
+function pedirClave(){
+  $("#claveError").classList.add("oculto");
+  $("#claveInput").value = "";
+  $("#veloClave").classList.remove("oculto");
+  $("#claveInput").focus();
+}
+$("#btnResultados").addEventListener("click", pedirClave);
+$("#btnResultados2").addEventListener("click", pedirClave);
+$("#btnClaveCancel").addEventListener("click", () => $("#veloClave").classList.add("oculto"));
+$("#claveInput").addEventListener("keydown", e => { if(e.key === "Enter") $("#btnClaveOk").click(); });
+
+$("#btnClaveOk").addEventListener("click", async () => {
+  if($("#claveInput").value !== CLAVE_MESA){
+    $("#claveError").classList.remove("oculto"); return;
+  }
+  claveActiva = $("#claveInput").value;
+  $("#veloClave").classList.add("oculto");
+  let votos;
+  try{ votos = await leerVotos(); }
+  catch(e){ return aviso("No se pudo leer el consolidado del servidor: " + e.message); }
+  const conteo = {};
+  CANDIDATOS.forEach(c=>conteo[c.nombre]=0); conteo["Voto en blanco"]=0;
+  votos.forEach(v=>{ conteo[v.candidato] = (conteo[v.candidato]||0)+1; });
+  const total = votos.length || 1;
+  $("#totalVotos").textContent = `${votos.length} voto(s) emitido(s) · actualizado ${new Date().toLocaleString("es-PE")}`;
+  $("#listaResultados").innerHTML = Object.entries(conteo)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([n,c])=>`<div class="barra"><div class="cab"><span>${n}</span>
+      <span>${c} · ${Math.round(c/total*100)}%</span></div>
+      <div class="pista-b"><i style="width:${c/total*100}%"></i></div></div>`).join("");
+  $("#pantallaVoto").classList.add("oculto");
+  $("#pantallaGracias").classList.add("oculto");
+  $("#pantallaResultados").classList.remove("oculto");
+});
+
+$("#btnVolver").addEventListener("click", async () => {
+  $("#pantallaResultados").classList.add("oculto");
+  const previo = await yaVoteEnEsteEquipo();
+  if(previo) $("#pantallaGracias").classList.remove("oculto");
+  else $("#pantallaVoto").classList.remove("oculto");
+});
+
+$("#btnExcel").addEventListener("click", async () => {
+  const votos = await leerVotos();
+  const conteo = {};
+  CANDIDATOS.forEach(c=>conteo[c.nombre]=0); conteo["Voto en blanco"]=0;
+  votos.forEach(v=>{ conteo[v.candidato] = (conteo[v.candidato]||0)+1; });
+  const total = votos.length || 1;
+
+  const detalle = [["N°","DNI","Nombres y apellidos","Unidad","Correo institucional","Voto","Fecha y hora"]]
+    .concat(votos.map((v,i)=>[i+1,v.dni,v.nombre,v.unidad,v.correo,v.candidato,
+      new Date(v.fecha).toLocaleString("es-PE")]));
+  const resumen = [["ELECCIÓN DE REPRESENTANTES ANTE EL CSST 2026 - PAE"],[],
+    ["Candidato","Votos","% de votos"]]
+    .concat(Object.entries(conteo).sort((a,b)=>b[1]-a[1])
+      .map(([n,c])=>[n,c,(c/total*100).toFixed(1)+"%"]))
+    .concat([[],["Total de votos emitidos",votos.length],
+      ["Reporte generado",new Date().toLocaleString("es-PE")]]);
+
+  if(typeof XLSX === "undefined"){
+    aviso("La librería de Excel no cargó (sin internet). Se descargó el CSV, que Excel abre igual.", "info");
+    $("#btnCSV").click();
+    return;
+  }
+
+  const wb = XLSX.utils.book_new();
+
+  const hResumen = XLSX.utils.aoa_to_sheet(resumen);
+  hResumen["!cols"] = [{wch:46},{wch:10},{wch:12}];
+  hResumen["!merges"] = [{s:{r:0,c:0}, e:{r:0,c:2}}];
+  XLSX.utils.book_append_sheet(wb, hResumen, "Resumen");
+
+  const hDetalle = XLSX.utils.aoa_to_sheet(detalle);
+  hDetalle["!cols"] = [{wch:5},{wch:12},{wch:34},{wch:22},{wch:30},{wch:38},{wch:20}];
+  hDetalle["!autofilter"] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:detalle.length-1,c:6}})};
+  hDetalle["!freeze"] = {xSplit:0, ySplit:1};
+  XLSX.utils.book_append_sheet(wb, hDetalle, "Detalle de votos");
+
+  XLSX.writeFile(wb, "Reporte-votacion-CSST-2026.xlsx");
+});
+
+$("#btnCSV").addEventListener("click", async () => {
+  const votos = await leerVotos();
+  const filas = [["DNI","Nombres","Unidad","Correo","Voto","Fecha"]]
+    .concat(votos.map(v=>[v.dni,v.nombre,v.unidad,v.correo,v.candidato,v.fecha]));
+  const csv = filas.map(f=>f.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
+  a.download = "votacion-csst-2026.csv"; a.click();
+});
+</script>
